@@ -1,0 +1,255 @@
+-- ★ HungDao9999 ULTIMATE V4 | FULL FUNCTIONS + GOD + ANTI-AFK ★
+-- Key: 09810j vip premium
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualUser = game:GetService("VirtualUser")
+
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+--==================================================
+-- [1] ANTI-AFK
+--==================================================
+player.Idled:Connect(function()
+VirtualUser:CaptureController()
+VirtualUser:ClickButton2(Vector2.new())
+end)
+
+--==================================================
+-- [2] ANTI CHEAT BYPASS
+--==================================================
+local mt = getrawmetatable(game)
+local oldIndex = mt.__index
+setreadonly(mt, false)
+mt.__index = newcclosure(function(t, k)
+if not checkcaller() and t:IsA("Humanoid") and (k == "WalkSpeed" or k == "JumpPower") then
+return 16
+end
+return oldIndex(t, k)
+end)
+setreadonly(mt, true)
+
+--==================================================
+-- [CẤU HÌNH]
+--==================================================
+local SPEED = 500
+local POINTS_GO = {
+Vector3.new(147, 3.38, -138),
+Vector3.new(2588, -0.43, -138.4),
+Vector3.new(2588.35, -0.43, -100.66)
+}
+local POINTS_BACK = {
+Vector3.new(2588.35, -0.43, -100.66),
+Vector3.new(2588, -0.43, -138.4),
+Vector3.new(147, 3.38, -138)
+}
+
+local ENABLED = false
+local MAX_LIVES = math.random(1,3)
+local DEATH_COUNT = 0
+
+--==================================================
+-- [3] XÓA VIP / PREMIUM OBJECT
+--==================================================
+local function deleteVIPObjects()
+task.spawn(function()
+while true do
+pcall(function()
+for _,obj in pairs(workspace:GetDescendants()) do
+if obj:IsA("BasePart") or obj:IsA("Model") then
+local n = obj.Name:lower()
+if n:find("vip") or n:find("premium") or n:find("robux") then
+obj:Destroy()
+end
+end
+end
+end)
+task.wait(30)
+end
+end)
+end
+
+--==================================================
+-- [4] INSTANT E + NO ANIM
+--==================================================
+local function enableInstantEPickup()
+ProximityPromptService.PromptShown:Connect(function(prompt)
+prompt.HoldDuration = 0
+prompt.MaxActivationDistance = 999
+prompt.RequiresLineOfSight = false
+end)
+
+task.spawn(function()  
+	while true do  
+		pcall(function()  
+			local char = player.Character  
+			if char then  
+				local hum = char:FindFirstChildOfClass("Humanoid")  
+				if hum then  
+					for _,track in pairs(hum:GetPlayingAnimationTracks()) do  
+						local id = track.Animation.AnimationId:lower()  
+						if id:find("pickup") or id:find("grab") then  
+							track:Stop()  
+						end  
+					end  
+				end  
+			end  
+		end)  
+		task.wait(0.1)  
+	end  
+end)
+
+end
+
+--==================================================
+-- [5] GOD MODE (1–3 MẠNG)
+--==================================================
+local function applyGodMode(char)
+local hum = char:WaitForChild("Humanoid")
+hum.HealthChanged:Connect(function(hp)
+if hp < 20 and DEATH_COUNT < MAX_LIVES then
+DEATH_COUNT += 1
+hum.Health = 100
+end
+end)
+end
+
+--==================================================
+-- [6] FLY + NOCLIP
+--==================================================
+local function runFly(points)
+local char = player.Character
+if not char then return end
+local hrp = char:FindFirstChild("HumanoidRootPart")
+if not hrp then return end
+
+workspace.Gravity = 0  
+local noclip = RunService.Stepped:Connect(function()  
+	for _,v in pairs(char:GetDescendants()) do  
+		if v:IsA("BasePart") then  
+			v.CanCollide = false  
+		end  
+	end  
+end)  
+
+for _,target in ipairs(points) do  
+	if not ENABLED then break end  
+	local dist = (target - hrp.Position).Magnitude  
+	while dist > 5 and ENABLED do  
+		hrp.CFrame = hrp.CFrame:Lerp(  
+			CFrame.new(target),  
+			(SPEED * RunService.Heartbeat:Wait()) / dist  
+		)  
+		dist = (target - hrp.Position).Magnitude  
+	end  
+	hrp.CFrame = CFrame.new(target)  
+	task.wait(0.2)  
+end  
+
+noclip:Disconnect()  
+workspace.Gravity = 196.2  
+ENABLED = false
+
+end
+
+--==================================================
+-- GUI RAINBOW TRANSPARENT
+--==================================================
+if PlayerGui:FindFirstChild("HungDaoV3") then
+PlayerGui.HungDaoV3:Destroy()
+end
+
+local gui = Instance.new("ScreenGui", PlayerGui)
+gui.Name = "HungDaoV3"
+gui.ResetOnSpawn = false
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.fromOffset(230,130)
+main.Position = UDim2.fromScale(0.4,0.4)
+main.BackgroundColor3 = Color3.fromRGB(20,20,20)
+main.BackgroundTransparency = 0.45
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,12)
+
+-- RAINBOW BORDER
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 2
+
+local gradient = Instance.new("UIGradient", stroke)
+gradient.Color = ColorSequence.new{
+ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+ColorSequenceKeypoint.new(0.17, Color3.fromRGB(255,165,0)),
+ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255,255,0)),
+ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,255,0)),
+ColorSequenceKeypoint.new(0.67, Color3.fromRGB(0,255,255)),
+ColorSequenceKeypoint.new(0.83, Color3.fromRGB(0,0,255)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,255)),
+}
+
+RunService.RenderStepped:Connect(function(dt)
+gradient.Rotation = (gradient.Rotation + dt * 120) % 360
+end)
+
+-- TITLE
+local label = Instance.new("TextLabel", main)
+label.Size = UDim2.new(1,0,0.3,0)
+label.BackgroundTransparency = 1
+label.Text = "Prime VIP 🔥"
+label.Font = Enum.Font.GothamBold
+label.TextScaled = true
+label.TextColor3 = Color3.new(1,1,1)
+
+-- BUTTON GO
+local btnGo = Instance.new("TextButton", main)
+btnGo.Size = UDim2.new(0.45,0,0.4,0)
+btnGo.Position = UDim2.new(0.03,0,0.45,0)
+btnGo.Text = "ĐẾN CUỐI MAP"
+btnGo.BackgroundColor3 = Color3.fromRGB(40,40,40)
+btnGo.BackgroundTransparency = 0.3
+btnGo.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", btnGo)
+
+-- BUTTON BACK
+local btnBack = Instance.new("TextButton", main)
+btnBack.Size = UDim2.new(0.45,0,0.4,0)
+btnBack.Position = UDim2.new(0.52,0,0.45,0)
+btnBack.Text = "VỀ NHÀ"
+btnBack.BackgroundColor3 = Color3.fromRGB(40,40,40)
+btnBack.BackgroundTransparency = 0.3
+btnBack.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", btnBack)
+
+--==================================================
+-- BUTTON EVENT
+--==================================================
+btnGo.MouseButton1Click:Connect(function()
+if ENABLED then ENABLED = false return end
+ENABLED = true
+label.Text = "FLYING..."
+runFly(POINTS_GO)
+label.Text = "Prime VIP 🔥"
+end)
+
+btnBack.MouseButton1Click:Connect(function()
+if ENABLED then ENABLED = false return end
+ENABLED = true
+label.Text = "RETURNING..."
+runFly(POINTS_BACK)
+label.Text = "Prime VIP 🔥"
+end)
+
+--==================================================
+-- INIT
+--==================================================
+deleteVIPObjects()
+enableInstantEPickup()
+player.CharacterAdded:Connect(applyGodMode)
+if player.Character then
+applyGodMode(player.Character)
+end
+
+print("HungDao9999 ULTIMATE V4 LOADED | RAINBOW UI | PREMIUM"
